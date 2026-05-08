@@ -1,0 +1,408 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.ow{background:#0d0a1a;border-radius:16px;overflow:hidden;font-family:Georgia,serif;}
+.oh{background:#1a0f2e;border-bottom:1px solid #4a2d7a;padding:14px 20px 12px;text-align:center;}
+.oh::before{content:'';display:block;height:3px;background:#7c3aed;margin-bottom:12px;border-radius:2px;}
+.ostars{color:#a78bfa;font-size:15px;letter-spacing:6px;margin-bottom:4px;}
+.otitle{font-size:22px;font-weight:bold;color:#e9d5ff;letter-spacing:2px;margin-bottom:2px;}
+.osub{font-size:10px;color:#8b5cf6;letter-spacing:4px;text-transform:uppercase;}
+.obody{padding:14px 18px;}
+.ofl{font-size:10px;color:#8b5cf6;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.ofl::before,.ofl::after{content:'';flex:1;height:1px;background:#3b1f6e;}
+textarea{width:100%;min-height:72px;background:#130c24;border:1px solid #4c1d95;border-radius:10px;color:#ddd6fe;font-family:Georgia,serif;font-size:13px;padding:10px;resize:vertical;outline:none;}
+textarea::placeholder{color:#5b21b6;}
+textarea:focus{border-color:#7c3aed;}
+.br{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.bc{flex:1;padding:10px 16px;background:#5b21b6;border:1px solid #7c3aed;border-radius:10px;color:#ede9fe;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:1px;cursor:pointer;}
+.bc:hover{background:#6d28d9;}
+.bx{padding:10px 14px;background:#1e0f3a;border:1px solid #4c1d95;border-radius:10px;color:#a78bfa;font-family:Georgia,serif;font-size:12px;cursor:pointer;}
+.bx:hover{background:#2d1b4e;}
+.bs{padding:10px 14px;background:#0f2d1a;border:1px solid #166534;border-radius:10px;color:#86efac;font-family:Georgia,serif;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.bs:hover{background:#14532d;}
+.wt{font-size:11px;color:#f87171;margin-top:6px;min-height:14px;font-family:sans-serif;}
+.hint{font-size:10px;color:#6d28d9;margin-top:4px;font-style:italic;font-family:sans-serif;}
+.legrow{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:#8b5cf6;font-family:sans-serif;}
+.ld{width:11px;height:11px;border-radius:3px;}
+.cw{margin-top:14px;border-radius:12px;overflow:hidden;border:1px solid #3b1f6e;cursor:pointer;}
+canvas{display:block;width:100%;}
+.sb{background:#130c24;border-top:1px solid #3b1f6e;padding:8px 20px;display:flex;gap:20px;justify-content:center;}
+.si{text-align:center;}
+.sn{font-size:18px;font-weight:bold;color:#c4b5fd;font-family:Georgia,serif;}
+.sl{font-size:9px;color:#7c3aed;letter-spacing:2px;text-transform:uppercase;font-family:sans-serif;}
+.of{background:#0d0a1a;border-top:1px solid #2d1b4e;padding:8px;text-align:center;font-size:10px;color:#4c1d95;letter-spacing:2px;font-family:sans-serif;}
+</style>
+
+<div class="ow">
+  <div class="oh">
+    <div class="ostars">* * * * *</div>
+    <div class="otitle">ОРАКУЛ МІСЦЬ</div>
+    <div class="osub">Містичний генератор розсадки</div>
+  </div>
+  <div class="obody">
+    <div class="ofl">Свитки з іменами учнів</div>
+    <textarea id="ni" placeholder="Введіть прізвища — кожне з нового рядка&#10;Іваненко&#10;Петренко&#10;Коваленко..."></textarea>
+    <div class="hint">Натисніть на монітор щоб прокляти/зняти прокляття з ПК</div>
+    <div class="wt" id="wn"></div>
+    <div class="br">
+      <button class="bc" onclick="dist()">⚡ Кинути жереб</button>
+      <button class="bx" onclick="clr()">Скинути</button>
+      <button class="bs" onclick="saveHTML()"><i class="ti ti-download" style="font-size:14px" aria-hidden="true"></i> Скачати</button>
+    </div>
+    <div class="legrow">
+      <div class="li"><div class="ld" style="background:#4c1d95;border:1px solid #7c3aed;"></div>Вільний</div>
+      <div class="li"><div class="ld" style="background:#7c2d12;border:1px solid #ea580c;"></div>Огорнутий тишею</div>
+      <div class="li"><div class="ld" style="background:#14532d;border:1px solid #16a34a;"></div>Зайнятий</div>
+    </div>
+    <div class="cw"><canvas id="c" width="960" height="520"></canvas></div>
+  </div>
+  <div class="sb">
+    <div class="si"><div class="sn" id="sa">12</div><div class="sl">Активних</div></div>
+    <div class="si"><div class="sn" id="so">0</div><div class="sl">Зайнятих</div></div>
+    <div class="si"><div class="sn" id="sf">12</div><div class="sl">Вільних</div></div>
+  </div>
+  <div class="of">* * * нехай жереб вирішить * * *</div>
+</div>
+
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const W=960,H=520;
+
+// Layout:
+// TOP wall (зверху): 5 ПК — горизонтально зверху, монітори до верхньої стіни, учні дивляться вгору
+// BOTTOM wall (знизу): 6 ПК — горизонтально знизу, монітори до нижньої стіни, учні дивляться вниз
+// LEFT wall (зліва): 1 ПК — вертикально зліва, монітор до лівої стіни
+
+// Top 5: evenly spaced, y near top
+const topX=[160,290,420,550,680];
+// Bottom 6: evenly spaced, y near bottom
+const botX=[110,230,350,470,590,710];
+
+const SEATS=[
+  // TOP wall — dir:'up' (monitor at top, person sits below facing up/north)
+  {x:topX[0],y:80, dir:'top',id:1},
+  {x:topX[1],y:80, dir:'top',id:2},
+  {x:topX[2],y:80, dir:'top',id:3},
+  {x:topX[3],y:80, dir:'top',id:4},
+  {x:topX[4],y:80, dir:'top',id:5},
+  // BOTTOM wall — dir:'bot' (monitor at bottom, person sits above facing down/south)
+  {x:botX[0],y:440,dir:'bot',id:6},
+  {x:botX[1],y:440,dir:'bot',id:7},
+  {x:botX[2],y:440,dir:'bot',id:8},
+  {x:botX[3],y:440,dir:'bot',id:9},
+  {x:botX[4],y:440,dir:'bot',id:10},
+  {x:botX[5],y:440,dir:'bot',id:11},
+  // LEFT wall — dir:'left' (monitor at left, person faces left)
+  {x:70, y:260,dir:'left',id:12},
+];
+
+const AVS=[
+  {h:'#6d28d9',s:'#f5cba7',t:'#7c3aed'},
+  {h:'#1e40af',s:'#fddbb4',t:'#2563eb'},
+  {h:'#065f46',s:'#c8a882',t:'#059669'},
+  {h:'#831843',s:'#f5cba7',t:'#be185d'},
+  {h:'#7c2d12',s:'#8d5524',t:'#ea580c'},
+  {h:'#1e3a5f',s:'#f5cba7',t:'#0284c7'},
+  {h:'#4a1d96',s:'#fddbb4',t:'#8b5cf6'},
+  {h:'#134e4a',s:'#c8a882',t:'#0f766e'},
+  {h:'#7f1d1d',s:'#f5cba7',t:'#dc2626'},
+  {h:'#1e1b4b',s:'#8d5524',t:'#4f46e5'},
+  {h:'#14532d',s:'#fddbb4',t:'#16a34a'},
+  {h:'#4a2d7a',s:'#f5cba7',t:'#9333ea'},
+];
+
+let disabled=new Set(),asgn={};
+
+function seatHit(s){
+  // generous hit area around the whole station
+  if(s.dir==='top')  return{x:s.x-38,y:s.y-30,w:76,h:110};
+  if(s.dir==='bot')  return{x:s.x-38,y:s.y-80,w:76,h:110};
+  if(s.dir==='left') return{x:s.x-30,y:s.y-55,w:120,h:110};
+  return{x:s.x-38,y:s.y-55,w:76,h:110};
+}
+
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect();
+  const mx=(e.clientX-r.left)*(W/r.width);
+  const my=(e.clientY-r.top)*(H/r.height);
+  SEATS.forEach(s=>{
+    const h=seatHit(s);
+    if(mx>=h.x&&mx<=h.x+h.w&&my>=h.y&&my<=h.y+h.h){
+      if(disabled.has(s.id))disabled.delete(s.id);
+      else{disabled.add(s.id);delete asgn[s.id];}
+      render(asgn);
+    }
+  });
+});
+
+// Draw one workstation
+// dir: 'top' = monitor on TOP of desk, person below; character above monitor
+//      'bot' = monitor on BOTTOM of desk, person above; character below monitor  
+//      'left'= monitor on LEFT, person to right
+function drawStation(seat,state,av,name){
+  const{x,y,dir,id}=seat;
+  cx.save();cx.translate(x,y);
+
+  const isTop=dir==='top',isBot=dir==='bot',isLeft=dir==='left';
+  const dCol=state==='disabled'?'#3f2020':'#2d1b4e';
+  const mCol=state==='disabled'?'#5c1a1a':state==='occupied'?'#0f2d1a':'#1a0f2e';
+  const scCol=state==='disabled'?'#7f1d1d':state==='occupied'?'#14532d':'#2d1b4e';
+  const kCol=state==='disabled'?'#4a1010':'#1e1040';
+  const bCol=state==='disabled'?'#991b1b':state==='occupied'?'#15803d':'#6d28d9';
+
+  // Monitor 58×40
+  let mx,my2;
+  if(isTop) {mx=-29;my2=-28;}   // monitor near top wall
+  if(isBot) {mx=-29;my2=-12;}   // monitor near bottom wall
+  if(isLeft){mx=-28;my2=-20;}   // monitor near left wall
+
+  // desk behind monitor
+  cx.fillStyle=dCol;
+  if(isTop) cx.fillRect(-34,10,68,14);
+  if(isBot) cx.fillRect(-34,-24,68,14);
+  if(isLeft)cx.fillRect(28,-14,14,28);
+
+  // monitor body
+  cx.strokeStyle=bCol;cx.lineWidth=1.5;
+  cx.strokeRect(mx-1,my2-1,60,42);
+  cx.fillStyle=mCol;cx.fillRect(mx,my2,58,40);
+  cx.fillStyle=scCol;cx.fillRect(mx+3,my2+3,52,32);
+
+  // scanlines
+  if(state!=='disabled'){
+    cx.strokeStyle='rgba(255,255,255,0.04)';cx.lineWidth=1;
+    for(let sl=0;sl<32;sl+=4){
+      cx.beginPath();cx.moveTo(mx+3,my2+3+sl);cx.lineTo(mx+55,my2+3+sl);cx.stroke();
+    }
+  }
+  // X disabled
+  if(state==='disabled'){
+    cx.strokeStyle='#ef4444';cx.lineWidth=3;
+    cx.beginPath();cx.moveTo(mx+8,my2+6);cx.lineTo(mx+50,my2+34);cx.stroke();
+    cx.beginPath();cx.moveTo(mx+50,my2+6);cx.lineTo(mx+8,my2+34);cx.stroke();
+    cx.fillStyle='rgba(239,68,68,0.15)';cx.fillRect(mx+3,my2+3,52,32);
+  }
+
+  // PC number ON screen
+  cx.font='bold 13px sans-serif';cx.textAlign='center';
+  cx.fillStyle=state==='disabled'?'#fca5a5':state==='occupied'?'#86efac':'#c4b5fd';
+  cx.fillText('ПК '+id,mx+29,my2+24);
+
+  // monitor stand
+  cx.fillStyle=mCol;
+  if(isTop) {cx.fillRect(mx+24,my2+40,10,8);cx.fillStyle=dCol;cx.fillRect(mx+16,my2+48,26,4);}
+  if(isBot) {cx.fillRect(mx+24,my2-12,10,8);cx.fillStyle=dCol;cx.fillRect(mx+16,my2-16,26,4);}
+  if(isLeft){cx.fillRect(mx+58,my2+15,8,10);cx.fillStyle=dCol;cx.fillRect(mx+66,my2+12,4,16);}
+
+  // keyboard
+  cx.fillStyle=kCol;cx.strokeStyle=bCol;cx.lineWidth=0.5;
+  if(isTop) {cx.fillRect(-22,14,44,10);cx.strokeRect(-22,14,44,10);}
+  if(isBot) {cx.fillRect(-22,-28,44,10);cx.strokeRect(-22,-28,44,10);}
+  if(isLeft){cx.fillRect(32,-18,10,36);cx.strokeRect(32,-18,10,36);}
+
+  // CHARACTER
+  if(state==='occupied'&&av&&name){
+    const{h,s,t}=av;
+    let px,py;
+    if(isTop) {px=0;py=60;}    // person below monitor, facing screen (upward)
+    if(isBot) {px=0;py=-80;}   // person above monitor, facing screen (downward)
+    if(isLeft){px=80;py=0;}    // person to right of monitor
+
+    // aura
+    cx.fillStyle=t+'22';
+    cx.beginPath();cx.ellipse(px,py,22,22,0,0,Math.PI*2);cx.fill();
+
+    // body
+    cx.fillStyle=t;
+    cx.beginPath();cx.ellipse(px,py+14,14,12,0,0,Math.PI*2);cx.fill();
+    cx.fillRect(px-14,py+6,28,16);
+    cx.fillStyle=s;cx.fillRect(px-6,py,12,8);
+    // head
+    cx.fillStyle=s;cx.beginPath();cx.ellipse(px,py-8,13,14,0,0,Math.PI*2);cx.fill();
+    // hair
+    cx.fillStyle=h;
+    cx.beginPath();cx.ellipse(px,py-14,14,9,0,Math.PI,Math.PI*2);cx.fill();
+    cx.beginPath();cx.ellipse(px-13,py-4,5,9,-.2,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.ellipse(px+13,py-4,5,9,.2,0,Math.PI*2);cx.fill();
+    // eyes
+    cx.fillStyle='#e9d5ff';
+    cx.beginPath();cx.ellipse(px-5,py-9,3,3.5,0,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.ellipse(px+5,py-9,3,3.5,0,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#1e0f3a';
+    cx.beginPath();cx.arc(px-4.5,py-9,1.2,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.arc(px+5.5,py-9,1.2,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#c4b5fd';cx.lineWidth=1.2;
+    cx.beginPath();cx.arc(px,py-2,5,.25,Math.PI-.25);cx.stroke();
+
+    // name scroll
+    const fs=Math.min(12,120/name.length);
+    const lx=px;
+    const ly=isTop?py+30:isBot?py-50:py+30;
+    cx.fillStyle='#1a0f2e';
+    cx.beginPath();cx.roundRect(lx-38,ly,76,20,10);cx.fill();
+    cx.strokeStyle='#7c3aed';cx.lineWidth=1;cx.stroke();
+    cx.fillStyle='#6d28d9';cx.font='9px sans-serif';cx.textAlign='left';
+    cx.fillText('✦',lx-34,ly+14);
+    cx.textAlign='right';cx.fillText('✦',lx+34,ly+14);
+    cx.fillStyle='#e9d5ff';cx.font=`500 ${fs}px sans-serif`;cx.textAlign='center';
+    cx.fillText(name,lx,ly+14);
+  }
+
+  cx.restore();
+}
+
+function drawRoom(){
+  cx.clearRect(0,0,W,H);
+  // floor
+  cx.fillStyle='#0d0a1a';cx.fillRect(0,0,W,H);
+  // grid
+  cx.strokeStyle='rgba(109,40,217,0.1)';cx.lineWidth=0.5;
+  for(let i=0;i<W;i+=40)for(let j=0;j<H;j+=40)cx.strokeRect(i,j,40,40);
+  // diamond accents
+  for(let i=80;i<W;i+=160)for(let j=80;j<H;j+=160){
+    cx.strokeStyle='rgba(139,92,246,0.07)';cx.lineWidth=0.5;
+    cx.save();cx.translate(i,j);cx.rotate(Math.PI/4);
+    cx.strokeRect(-14,-14,28,28);cx.restore();
+  }
+
+  // walls
+  cx.fillStyle='#130c24';cx.fillRect(0,0,W,42);   // top
+  cx.fillStyle='#130c24';cx.fillRect(0,H-42,W,42); // bottom
+  cx.fillStyle='#100820';cx.fillRect(0,0,24,H);    // left
+  cx.fillStyle='#100820';cx.fillRect(W-24,0,24,H); // right
+  cx.strokeStyle='#3b1f6e';cx.lineWidth=1;
+  cx.strokeRect(24,42,W-48,H-84);
+
+  // BOARD on top wall (right side since left has a PC)
+  cx.fillStyle='#1a0f2e';cx.fillRect(500,4,168,34);
+  cx.strokeStyle='#6d28d9';cx.lineWidth=2;cx.strokeRect(500,4,168,34);
+  cx.fillStyle='#4c1d95';cx.fillRect(500,36,168,5);
+  cx.fillStyle='#c4b5fd';cx.font='bold 12px Georgia,serif';cx.textAlign='center';
+  cx.fillText('~ Оракул ~',590,26);
+  // board corner dots
+  [[500,4],[668,4],[500,38],[668,38]].forEach(([bx,by])=>{
+    cx.fillStyle='#7c3aed';cx.beginPath();cx.arc(bx,by,2.5,0,Math.PI*2);cx.fill();
+  });
+
+  // center rune circle
+  cx.strokeStyle='rgba(109,40,217,0.18)';cx.lineWidth=1;
+  cx.beginPath();cx.arc(W/2,H/2,80,0,Math.PI*2);cx.stroke();
+  cx.beginPath();cx.arc(W/2,H/2,55,0,Math.PI*2);cx.stroke();
+  for(let a=0;a<Math.PI*2;a+=Math.PI/4){
+    cx.beginPath();
+    cx.moveTo(W/2+57*Math.cos(a),H/2+57*Math.sin(a));
+    cx.lineTo(W/2+78*Math.cos(a),H/2+78*Math.sin(a));
+    cx.stroke();
+  }
+  cx.fillStyle='rgba(109,40,217,0.12)';cx.font='11px sans-serif';cx.textAlign='center';
+  cx.fillText('Вільна площа',W/2,H/2+4);
+
+  // wall labels
+  cx.fillStyle='#6d28d9';cx.font='10px sans-serif';cx.textAlign='center';
+  cx.fillText('Біля оракула  (5 ПК)',W/2-50,18);
+  cx.fillText('Позаду оракула (6 ПК)',W/2,H-14);
+  cx.save();cx.translate(12,H/2);cx.rotate(-Math.PI/2);
+  cx.fillText('Біля сонця (1 ПК)',0,0);cx.restore();
+}
+
+function updateStats(a){
+  const act=SEATS.length-disabled.size;
+  const occ=Object.keys(a).length;
+  document.getElementById('sa').textContent=act;
+  document.getElementById('so').textContent=occ;
+  document.getElementById('sf').textContent=act-occ;
+}
+
+function render(a){
+  drawRoom();
+  const avMap={};
+  Object.keys(a).forEach((sid,i)=>{avMap[sid]=AVS[i%AVS.length];});
+  SEATS.forEach((seat,i)=>{
+    const sid=seat.id;
+    const state=disabled.has(sid)?'disabled':a[sid]?'occupied':'empty';
+    drawStation(seat,state,avMap[sid]||AVS[i%AVS.length],a[sid]||null);
+  });
+  updateStats(a);
+}
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function dist(){
+  const sound = new Audio('collected-magic-crystals-in-the-game.mp3');
+sound.play();
+  const raw=document.getElementById('ni').value;
+  const names=raw.split('\n').map(s=>s.trim()).filter(Boolean);
+  const w=document.getElementById('wn');w.textContent='';
+  const active=SEATS.filter(s=>!disabled.has(s.id));
+  if(!names.length){w.textContent='Введіть прізвища учнів, о мудра!';return;}
+  if(names.length>active.length){w.textContent=`Зависоко — ${names.length} учнів, але лише ${active.length} місць.`;return;}
+  const seats=shuffle(active).slice(0,names.length);
+  const sn=shuffle(names);
+  asgn={};
+  sn.forEach((n,i)=>{asgn[seats[i].id]=n;});
+  render(asgn);
+}
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Control') {
+   dist();
+  }
+});
+function clr(){
+  document.getElementById('ni').value='';
+  document.getElementById('wn').textContent='';
+  asgn={};render({});
+}
+
+function saveHTML(){
+  const asgnJSON=JSON.stringify(asgn);
+  const disArr=[...disabled].join(',');
+  const html=`<!DOCTYPE html>
+<html lang="uk"><head><meta charset="UTF-8"><title>Оракул Місць</title>
+<style>body{margin:0;background:#0d0a1a;display:flex;flex-direction:column;align-items:center;padding:20px;font-family:Georgia,serif;}
+h1{color:#e9d5ff;letter-spacing:3px;font-size:20px;margin-bottom:4px;}
+p{color:#8b5cf6;font-size:10px;letter-spacing:3px;margin-bottom:12px;}
+canvas{border-radius:12px;border:1px solid #3b1f6e;width:100%;max-width:960px;}
+.s{display:flex;gap:28px;margin-top:14px;}.si{text-align:center;}
+.sn{font-size:22px;color:#c4b5fd;}.sl{font-size:9px;color:#7c3aed;letter-spacing:2px;text-transform:uppercase;font-family:sans-serif;}
+.ft{margin-top:14px;font-size:10px;color:#4c1d95;letter-spacing:2px;font-family:sans-serif;}
+.dt{color:#6d28d9;font-size:10px;font-family:sans-serif;margin-bottom:10px;}</style></head>
+<body><h1>* ОРАКУЛ МІСЦЬ *</h1><p>Містичний генератор розсадки</p>
+<div class="dt">Дата: ${new Date().toLocaleDateString('uk-UA')}</div>
+<canvas id="c" width="960" height="520"></canvas>
+<div class="s">
+<div class="si"><div class="sn" id="sa">—</div><div class="sl">Активних</div></div>
+<div class="si"><div class="sn" id="so">—</div><div class="sl">Зайнятих</div></div>
+<div class="si"><div class="sn" id="sf">—</div><div class="sl">Вільних</div></div>
+</div><div class="ft">* * * нехай жереб вирішить * * *</div>
+<script>
+const SEATS=${JSON.stringify(SEATS)};
+const AVS=${JSON.stringify(AVS)};
+const disabled=new Set([${disArr}]);
+const asgn=${asgnJSON};
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),W=960,H=520;
+${drawRoom.toString()}
+${drawStation.toString()}
+function render(a){
+  drawRoom();
+  const avMap={};Object.keys(a).forEach((sid,i)=>{avMap[sid]=AVS[i%AVS.length];});
+  SEATS.forEach((seat,i)=>{
+    const sid=seat.id;
+    const state=disabled.has(sid)?'disabled':a[sid]?'occupied':'empty';
+    drawStation(seat,state,avMap[sid]||AVS[i%AVS.length],a[sid]||null);
+  });
+  const act=SEATS.length-disabled.size,occ=Object.keys(a).length;
+  document.getElementById('sa').textContent=act;
+  document.getElementById('so').textContent=occ;
+  document.getElementById('sf').textContent=act-occ;
+}
+render(asgn);
+<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='оракул-місць.html';a.click();URL.revokeObjectURL(url);
+}
+
+render({});
+</script>
